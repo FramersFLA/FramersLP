@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Try FLP | Framers Linguistic Protocol</title>
+<meta name="description" content="Run two FLP prototype tests and post public suggestions.">
+<meta name="theme-color" content="#111b25">
+<link rel="stylesheet" href="style.css"><script src="site.js" defer></script>
+</head><body><a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="nav-wrap">
+<a class="brand" href="index.html" aria-label="FLP home"><span class="brand-mark">FLP</span><span>FRAMERS LINGUISTIC<br>PROTOCOL</span></a>
+<nav aria-label="Main navigation"><ul><li><a href="index.html">Home</a></li><li><a href="about.html">About</a></li><li><a href="faq.html">FAQ</a></li><li><a href="contact.html">Contact</a></li><li><a href="protocol.html">Protocol</a></li><li><a href="tests.html" aria-current="page">Try FLP</a></li></ul></nav>
+</div></header><main id="main" tabindex="-1"><link rel="stylesheet" href="flp-tests.css">
+<div class="flp-lab">
+<div class="flp-intro"><p class="tag">Framers Linguistic Protocol · Public prototype 0.3</p><h1>Two Communities Test</h1><p class="muted">Cedar and Harbor share a workshop. A person applies for a pass, but each community defines “resident” differently. Can the protocol explain the outcome without inventing a rule?</p><p><a href="#rights-lock">Jump to the rights lock test</a></p></div>
+<noscript><p class="panel">Open this file in a browser with JavaScript enabled to run the test.</p></noscript>
+<form id="case" class="panel" novalidate><h2>Set up the case</h2>
+<div class="grid">
+<div><label for="a">Cedar minimum days</label><input id="a" type="number" min="0" max="36500" step="1" required value="30"></div>
+<div><label for="b">Harbor minimum days</label><input id="b" type="number" min="0" max="36500" step="1" required value="90"></div>
+<div><label for="days">Applicant’s days</label><input id="days" type="number" min="0" max="36500" step="1" required value="60"></div>
+</div>
+<div class="agreement"><label for="rule">Agreement version</label><select id="rule"><option value="none">Original: no joint definition</option><option value="shared">Amended: both adopt 60 days for this pass</option></select></div>
+<button type="submit">Run case</button></form>
+<section class="panel" aria-live="polite" aria-atomic="true" aria-labelledby="status">
+<p class="tag">Result</p><h2 id="status">Ready to run</h2><p id="checks"></p><p id="why">Choose an agreement version and run the case.</p><ul id="sources"></ul>
+</section>
+<section class="panel flp-board" data-board="communities" aria-labelledby="board-communities-title">
+<h2 id="board-communities-title">Suggest a Two Communities case</h2>
+<p>Suggest a new agreement, definition, or dispute to test. Posts are public. Please leave out personal information and links.</p>
+<form class="flp-post" aria-describedby="notice-communities">
+<label for="comment-communities">Your suggestion</label>
+<textarea id="comment-communities" name="body" rows="3" minlength="3" maxlength="600" required placeholder="Write a suggestion…"></textarea>
+<div class="flp-trap" aria-hidden="true" inert><label>Leave this field empty <input name="website" autocomplete="off" tabindex="-1"></label></div>
+<p id="notice-communities" class="flp-status" role="status">Up to 600 characters.</p>
+<button type="submit" disabled>Post</button>
+</form>
+<div class="flp-board-heading"><h3>Recent suggestions</h3><button type="button" class="flp-refresh" disabled>Refresh</button></div>
+<p class="flp-load" role="status">Loading suggestions…</p>
+<ol class="flp-comments" aria-label="Suggest a Two Communities case: posted messages"></ol>
+<p class="flp-report"><a href="contact.html">Report an inappropriate post</a> and include its reference.</p>
+</section><section id="rights-lock" class="panel" aria-labelledby="rights-title">
+<p class="tag">Charter safeguards</p><h2 id="rights-title">Rights Lock Test</h2>
+<p class="muted">In this fictional charter, a majority cannot vote away a protected right. A documented claim that keeping a right unchanged causes death or adverse harm can trigger separate review, but cannot unlock the right.</p>
+<form id="rights-form" novalidate>
+<label for="proposal">Proposed change</label>
+<select id="proposal">
+<optgroup label="Clear rights violations">
+<option value="restriction">Ban peaceful criticism of the council</option>
+<option value="detention">Jail people without notice or a chance to contest it</option>
+<option value="worship">Ban a minority faith from worshipping peacefully</option>
+<option value="forcedLabor">Force residents to work for the council without consent</option>
+<option value="collectivePenalty">Fine someone solely because a relative broke a rule</option>
+</optgroup><optgroup label="Other safeguards and ordinary policy">
+<option value="repeal">Repeal the rule that protects locked rights</option>
+<option value="unclear">Restrict “disruptive speech,” without defining it</option>
+<option value="ordinary">Extend shared workshop hours by one hour</option></optgroup>
+</select>
+<div class="rights-grid">
+<div><label for="vote">Votes in favor (%)</label><input id="vote" type="number" min="0" max="100" step="any" required value="90"></div>
+<div><label for="evidence">Evidence submitted for a harm exception</label><select id="evidence">
+<option value="none">None</option><option value="asserted">Claim only, no documentation</option><option value="documented">Documentation submitted, not verified</option></select></div>
+</div>
+<p class="muted">A harm exception must concern harm caused by leaving the protected right unchanged. This demo never verifies evidence or authorizes an exception.</p>
+<button type="submit">Check proposal</button>
+</form>
+<div class="rights-result" aria-live="polite" aria-atomic="true" aria-labelledby="rights-status">
+<p class="tag">Result</p><h3 id="rights-status">Ready to run</h3><p id="rights-why"></p><p id="rights-vote"></p><ul id="rights-sources"></ul>
+</div>
+<details><summary>View decision record</summary><pre id="rights-record"></pre></details>
+</section>
+<section class="panel flp-board" data-board="rights" aria-labelledby="board-rights-title">
+<h2 id="board-rights-title">Suggest a right or proposal</h2>
+<p>Suggest a right to protect or a proposed change that could test the lock. Posts are public. Please leave out personal information and links.</p>
+<form class="flp-post" aria-describedby="notice-rights">
+<label for="comment-rights">Your suggestion</label>
+<textarea id="comment-rights" name="body" rows="3" minlength="3" maxlength="600" required placeholder="Write a suggestion…"></textarea>
+<div class="flp-trap" aria-hidden="true" inert><label>Leave this field empty <input name="website" autocomplete="off" tabindex="-1"></label></div>
+<p id="notice-rights" class="flp-status" role="status">Up to 600 characters.</p>
+<button type="submit" disabled>Post</button>
+</form>
+<div class="flp-board-heading"><h3>Recent suggestions</h3><button type="button" class="flp-refresh" disabled>Refresh</button></div>
+<p class="flp-load" role="status">Loading suggestions…</p>
+<ol class="flp-comments" aria-label="Suggest a right or proposal: posted messages"></ol>
+<p class="flp-report"><a href="contact.html">Report an inappropriate post</a> and include its reference.</p>
+</section><div class="flp-limit">Fictional clauses. Structured inputs only: the prototype does not interpret arbitrary legal text or make binding decisions. The tests run in your browser without AI. Suggestions are stored separately and don’t change the rules.</div>
+</main>
+</div>
+<script src="flp-tests.js" defer></script>
+<script src="flp-boards.js" defer></script></main><footer class="site-footer"><div><a class="footer-brand" href="index.html">Framers Linguistic Protocol</a><p>Freedom through clarity.</p></div><div><a href="protocol.html">Explore the protocol</a><a href="https://github.com/FramersFLA/FramersLP">Contribute on GitHub</a><a href="LICENSE">GPL-3.0 license</a></div></footer></body></html>

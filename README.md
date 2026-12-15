@@ -45,3 +45,7 @@ The original `docs/FLP_Whitepaper.pdf` was plain placeholder text, and the home 
 ## License
 
 The existing [GPL-3.0 license](docs/LICENSE) is retained.
+
+## Public prototype and suggestions
+
+The Try FLP page runs two fictional, browser-local tests. Each test has an independent public suggestion board. Shared posts are stored by the separate FLP Suggestion Boards service and do not alter the prototype’s rules. To remove a post, the maintainer can use its displayed reference with the service’s authenticated moderation endpoint. Never put the moderation token in this repository.
