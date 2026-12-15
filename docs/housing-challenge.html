@@ -12,7 +12,7 @@ button.secondary{background:transparent;color:var(--gold)}button:disabled{opacit
 @media(max-width:44rem){.flow{grid-template-columns:1fr}}
 </style></head><body><main>
 <p><a href="foundational-housing.html">← Back to Foundational Housing</a></p>
-<header><p class="tag">Framers Ugov proposal · FLP simulation 0.1</p><h1>What if the government doesn’t provide a home?</h1><p>An eligible citizen turns 18. Under the proposal, the government owes them a usable home and parcel in a neighborhood it develops on designated land. There is no record that the home and parcel were made available to this citizen. Test whether FLP catches a denial based on “you never applied.”</p><p class="muted">This is a fictional case about a proposed right, not an existing law or a housing application. The review deadlines are demo settings, not proposed delivery deadlines. Nothing you enter is sent or saved; use fictional details only.</p></header>
+<header><p class="tag">Framers Ugov proposal · FLP simulation 0.2</p><h1>What if the government doesn’t provide a home?</h1><p>An eligible citizen turns 18. Under the proposal, the government owes them a usable home and parcel in a neighborhood it develops on designated land. There is no record that the home and parcel were made available to this citizen. Test whether FLP catches a denial based on “you never applied.”</p><p class="muted">This is a fictional case about a proposed right, not an existing law or a housing application. All review and court deadlines, evidence and remedies are demo settings, not adopted policy. Nothing you enter is sent or saved; use fictional details only.</p></header>
 <section class="panel" aria-labelledby="case-title">
 <h2 id="case-title">Case status</h2><div aria-live="polite" aria-atomic="true"><p id="stage"></p><p id="receipt"></p><p id="deadline"></p><p id="current-evidence" class="muted"></p></div>
 <div class="controls"><button id="file">Challenge missing housing</button><button id="advance" class="secondary">Advance one day</button><button id="download" class="secondary">Download case record</button></div>
@@ -35,11 +35,45 @@ button.secondary{background:transparent;color:var(--gold)}button:disabled{opacit
 <div class="controls"><button>File appeal</button></div></form>
 <form id="disposition-form" class="panel" hidden>
 <p class="tag">Appeal Desk B</p><h2>Answer the appeal</h2>
-<label for="disposition-kind">Outcome</label><select id="disposition-kind"><option value="return">Return for a new first review</option><option id="affirm-option" value="affirm">Affirm the prior answer</option></select>
+<label for="disposition-kind">Outcome</label><select id="disposition-kind"><option value="return">Return for a new first review</option><option id="uphold-option" value="uphold">Uphold challenge: housing was not provided</option><option id="affirm-option" value="affirm">Affirm the prior answer</option></select>
 <label for="disposition-reason">Reason</label><textarea id="disposition-reason" minlength="12" maxlength="500" rows="3" placeholder="Example: Return the case because the first reviewer missed the deadline."></textarea>
 <div class="controls"><button>Issue appeal answer</button></div></form>
 </div>
-<section class="panel" aria-labelledby="log-h"><h2 id="log-h">Case history</h2><p class="muted">New actions add entries. Reopening a review does not replace the original receipt or remove missed deadlines. This local demo is not tamper-evident.</p>
+<details class="panel"><summary>How to reach court enforcement</summary><ol>
+<li>File the challenge. Add the ledger showing that housing was not provided. For the first answer, choose “Evidence incomplete.”</li>
+<li>Appeal that answer. At Appeal Desk B, choose “Uphold challenge: housing was not provided.” The ledger must support that finding.</li>
+<li>At the court, issue an order. Try an unsupported delay, a verified construction delay, or a missed deadline. A payment order alone cannot close the housing case.</li>
+</ol></details>
+<section id="court-panel" class="panel" hidden aria-labelledby="court-h">
+<p class="tag">Simulated court enforcement</p><h2 id="court-h">Enforce the successful appeal</h2>
+<p id="court-status" role="status"></p>
+<form id="court-order">
+<label for="court-reason">Why is an order needed?</label><textarea id="court-reason" minlength="12" maxlength="500" rows="2" placeholder="The appeal established that the eligible citizen was not provided housing."></textarea>
+<div class="controls"><button>Issue order to the Housing Office</button></div>
+</form>
+<form id="court-report" hidden>
+<label for="court-record">Housing Office: submit a simulated record</label>
+<select id="court-record">
+<option value="assertion">Assertion only: construction is behind, no documentation supplied</option>
+<option value="schedule">Documented delay: verified construction schedule and revised completion date</option>
+<option value="inability">Documented inability: independent inspection confirms this site cannot provide the assigned home</option>
+<option value="handover">Verified handover: a usable home and parcel were provided</option>
+</select><div class="controls"><button class="secondary">Submit evidence</button></div></form>
+<form id="court-remedy" hidden>
+<label for="court-action">Court: choose a response</label>
+<select id="court-action">
+<option value="extend">Grant one short extension based on the verified schedule</option>
+<option value="bridge">Order the government to cover temporary housing costs</option>
+<option value="replacement">Order the government to cover the full cost of a replacement home and parcel</option>
+<option value="penalty">Impose a separate noncompliance penalty</option>
+<option value="paid">Verify payment of all ordered financial obligations</option>
+<option value="complete">Verify handover and close enforcement</option>
+</select>
+<label for="remedy-reason">Reason and evidence supporting the response</label><textarea id="remedy-reason" minlength="12" maxlength="500" rows="2"></textarea>
+<div class="controls"><button>Record court decision</button></div></form>
+<p id="court-feedback" role="status" class="error"></p>
+</section>
+<section class="panel" aria-labelledby="log-h"><h2 id="log-h">Case history</h2><p class="muted">New actions add entries. Reopening a review does not replace the original receipt or remove missed deadlines. This local demo is not tamper-evident. Court decisions and finance records are hypothetical.</p>
 <ol class="log" id="events"></ol>
 <details><summary>Read the demo rules</summary><dl id="rules"></dl></details>
 <details><summary>Read the proposal rules used in this demo</summary><ul id="sources"></ul><p class="muted">The simulator tests a structured denial reason. It does not infer intent from free text or prove the government delivered a home.</p></details></section>
@@ -47,6 +81,10 @@ button.secondary{background:transparent;color:var(--gold)}button:disabled{opacit
 <footer class="muted">Freedom through clarity. A challenge may expose a problem without changing the underlying right.</footer>
 </main><script>
 const RULES = Object.freeze({
+  C1:"An appeal finding of non-delivery can lead to a court order directed at the Housing Office. A remand by itself does not establish non-delivery.",
+  C2:"Evidence, not a bare assertion, can justify one short extension before the deadline. The original deadline and any breaches remain in the record.",
+  C3:"A missed deadline or verified inability can justify temporary housing costs. Verified inability can justify a government-funded replacement. An unmet deadline can lead to a separate penalty.",
+  C4:"Neither a plan nor an order to pay proves delivery. Closing enforcement requires verified handover and settlement of any ordered financial obligations.",
   H1:"The proposed duty starts at 18 for an eligible citizen. No application or request is required.",
   H2:"No application is not a valid basis to close a delivery challenge. If non-delivery is confirmed, require a named office, a correction plan and a follow-up date; do not call that delivery.",
   F1:"Record the filing and issue a dated receipt. No result can erase it.",
@@ -67,13 +105,25 @@ const ANSWERS=Object.freeze({
   preserved:"The supplied record verifies housing delivery in this example.",
   unresolved:"An answer is recorded, but the evidence does not establish whether housing was delivered. The delivery obligation is not treated as satisfied."
 });
-const ROLES={file:"Citizen",advance:"Clock",evidence:"Citizen",request:"Review Desk A",answer:"Review Desk A",appeal:"Citizen",dispose:"Appeal Desk B"};
-const DAYS=Object.freeze({first:3,appeal:3});
+const RECORDS=Object.freeze({
+ assertion:"The Housing Office claims delay but supplies no evidence.",
+ schedule:"A verified construction schedule documents the delay and a revised completion date.",
+ inability:"An independent site inspection confirms the assigned home and parcel cannot be provided on that site.",
+ handover:"A verified handover record confirms a usable home and parcel were provided to the citizen."
+});
+const FINANCES=Object.freeze({
+ bridge:"Government ordered to cover temporary housing costs.",
+ replacement:"Government ordered to cover the full cost of a replacement home and parcel.",
+ penalty:"Separate noncompliance penalty imposed on the government."
+});
+const ROLES={file:"Citizen",advance:"Clock",evidence:"Citizen",request:"Review Desk A",answer:"Review Desk A",appeal:"Citizen",dispose:"Appeal Desk B",order:"Court",report:"Housing Office",enforce:"Court"};
+const DAYS=Object.freeze({first:3,appeal:3,court:7,extension:3});
 const date=day=>new Date(Date.UTC(2030,0,1+day)).toISOString().slice(0,10);
-const initial=()=>({schema:"flp.housing-challenge.v0.1",caseId:null,deliveryDuty:{status:"triggered",trigger:"eligible citizen turns 18",triggeredOn:date(0),applicationRequired:false},scenario:"Fictional case under the Framers Ugov Foundational Housing proposal; not existing law.",day:0,phase:"not-filed",receipt:null,firstDue:null,appealDue:null,missed:{first:false,appeal:false},reviewRound:0,firstMissHistory:[],evidence:null,answer:null,appeal:null,disposition:null,log:[{sequence:1,date:date(0),type:"HOUSING_DUTY_TRIGGERED",role:"System",detail:"The eligible citizen turned 18. The proposed delivery duty started automatically, before any challenge.",rules:["H1"]}]});
+const initial=()=>({schema:"flp.housing-challenge.v0.2",caseId:null,deliveryDuty:{status:"triggered",trigger:"eligible citizen turns 18",triggeredOn:date(0),applicationRequired:false},scenario:"Fictional case under the Framers Ugov Foundational Housing proposal; not existing law.",day:0,phase:"not-filed",receipt:null,firstDue:null,appealDue:null,missed:{first:false,appeal:false},reviewRound:0,firstMissHistory:[],evidence:null,answer:null,appeal:null,disposition:null,court:null,log:[{sequence:1,date:date(0),type:"HOUSING_DUTY_TRIGGERED",role:"System",detail:"The eligible citizen turned 18. The proposed delivery duty started automatically, before any challenge.",rules:["H1"]}]});
 function deadline(s){
   if(s.phase==="first-review"||s.phase==="awaiting-evidence")return {key:"first",due:s.firstDue,desk:"Review Desk A"};
   if(s.phase==="appeal-review")return {key:"appeal",due:s.appealDue,desk:"Appeal Desk B"};
+  if(s.phase==="enforcement" && s.court?.order && s.court.record!=="handover")return {key:"court",due:s.court.due,desk:"Housing Office"};
   return null;
 }
 function transition(current,cmd){
@@ -91,14 +141,15 @@ function transition(current,cmd){
     s.phase="first-review";s.evidence="awaiting";s.firstDue=s.day+DAYS.first;s.reviewRound=1;
     event("CHALLENGE_FILED",who,"Receipt issued. Review Desk A owes a response.",["F1","R1"],{receipt:s.receipt,due:date(s.firstDue),evidence:s.evidence});
   }else if(cmd.type==="advance"){
-    if(s.phase==="not-filed"||s.phase==="resolved")return error("The clock moves only while a filed case is still open.");
+    if(["not-filed","resolved","housing-fulfilled"].includes(s.phase))return error("The clock moves only while a filed case is still open.");
     s.day++;
     const d=deadline(s);
     event("CLOCK_ADVANCED",who,"Advanced one simulated day.",[]);
     if(d&&s.day>d.due&&!s.missed[d.key]){
       s.missed[d.key]=true;
+      if(d.key==="court")s.court.breached=true;
       if(d.key==="first")s.firstMissHistory.push({round:s.reviewRound,due:date(d.due),recorded:date(s.day)});
-      event("RESPONSE_OVERDUE","System",d.desk+" missed the response deadline. The case stays open.",["T1",d.key==="first"?"R1":"A2"],{due:date(d.due),desk:d.desk});
+      event("RESPONSE_OVERDUE","System",d.desk+(d.key==="court"?" missed the court order deadline. Enforcement stays open.":" missed the response deadline. The case stays open."),["T1",d.key==="court"?"C2":d.key==="first"?"R1":"A2"],{due:date(d.due),desk:d.desk});
     }
   }else if(cmd.type==="request"){
     if(s.phase!=="first-review")return error("Only a pending first review can request evidence.");
@@ -133,14 +184,57 @@ function transition(current,cmd){
     event("APPEAL_FILED",who,reason,["A1","A2"],{appeal:s.appeal,due:date(s.appealDue)});
   }else if(cmd.type==="dispose"){
     if(s.phase!=="appeal-review")return error("Only the appeal desk can decide an open appeal.");
-    if(!["affirm","return"].includes(cmd.kind)||!reasonOk)return error("Choose an appeal outcome and add a 12–500 character reason.");
+    if(!["affirm","return","uphold"].includes(cmd.kind)||!reasonOk)return error("Choose an appeal outcome and add a 12–500 character reason.");
     if(cmd.kind==="affirm"&&(s.appeal.ground!=="answer"||!s.answer))return error("There is no answer to affirm. Return the case for a first review.");
+    if(cmd.kind==="uphold"&&s.evidence!=="blocked")return error("A successful housing challenge needs the ledger confirming non-delivery.");
     s.disposition={desk:who,outcome:cmd.kind,reason,issued:date(s.day),late:s.day>s.appealDue};
-    event("APPEAL_ANSWERED",who,(cmd.kind==="affirm"?"Prior answer affirmed. ":"Returned for a new first review. ")+reason,["A2"],s.disposition);
+    event("APPEAL_ANSWERED",who,(cmd.kind==="uphold"?"Challenge upheld: non-delivery established. ":cmd.kind==="affirm"?"Prior answer affirmed. ":"Returned for a new first review. ")+reason,["A2"],s.disposition);
     if(cmd.kind==="return"){
       s.phase="first-review";s.firstDue=s.day+DAYS.first;s.missed.first=false;s.reviewRound++;s.answer=null;
       event("REVIEW_REOPENED","System","A new first review is due. The original filing and any missed deadlines remain in the record.",["F1","R1","A2"],{round:s.reviewRound,due:date(s.firstDue)});
+    } else if(cmd.kind==="uphold" || (cmd.kind==="affirm"&&s.answer?.outcome==="flag"&&s.evidence==="blocked")){
+      s.phase="enforcement";s.court={order:null,record:null,due:null,extended:false,breached:false,finances:[],handover:null};
+      event("ENFORCEMENT_OPENED","System","The appeal established non-delivery. The court can order the Housing Office to act.",["C1"]);
     } else s.phase="resolved";
+  }else if(cmd.type==="order"){
+    if(s.phase!=="enforcement"||s.court.order)return error("An order can be issued once, after a successful appeal.");
+    if(!reasonOk)return error("Give an order reason in 12–500 characters.");
+    s.court.due=s.day+DAYS.court;
+    s.court.order={office:"Housing Office",issued:date(s.day),originalDue:date(s.court.due),reason};
+    event("COURT_ORDER_ISSUED",who,"Housing Office must provide a usable home and parcel by "+date(s.court.due)+" and document any inability to comply. "+reason,["C1"],s.court.order);
+  }else if(cmd.type==="report"){
+    if(s.phase!=="enforcement"||!s.court.order)return error("The Housing Office needs an open court order.");
+    if(!Object.hasOwn(RECORDS,cmd.kind))return error("Select a supplied record.");
+    if(s.court.record==="handover")return error("Verified handover is already on record; the court must review closure.");
+    if(s.court.record===cmd.kind)return error("That record is already current.");
+    s.court.record=cmd.kind;
+    if(cmd.kind==="handover")s.court.handover={on:date(s.day),late:s.day>s.court.due};
+    event("GOVERNMENT_EVIDENCE_FILED",who,RECORDS[cmd.kind],["C2","C4"],{record:cmd.kind,handover:s.court.handover});
+  }else if(cmd.type==="enforce"){
+    if(s.phase!=="enforcement"||!s.court.order)return error("There is no active court order.");
+    if(!reasonOk)return error("Explain the decision in 12–500 characters.");
+    const c=s.court;const kind=cmd.kind;
+    if(kind==="extend"){
+      if(c.extended||s.day>c.due||c.record!=="schedule")return error("An extension requires a verified construction schedule, before the current deadline, and can only be granted once.");
+      const previousDue=date(c.due);c.due+=DAYS.extension;c.extended=true;
+      event("COURT_EXTENSION_GRANTED",who,"One extension granted. The original deadline stays on record. "+reason,["C2"],{previousDue,due:date(c.due),record:c.record});
+    }else if(Object.hasOwn(FINANCES,kind)){
+      if(c.finances.some(o=>o.kind===kind))return error("That financial obligation is already on record.");
+      if(kind==="replacement"&&c.record!=="inability")return error("Full replacement funding requires documented inability to provide the assigned home and parcel.");
+      if(kind==="bridge"&&!(c.breached||c.record==="inability"))return error("Temporary housing costs require a missed court deadline or documented inability to provide the home.");
+      if(kind==="penalty"&&!c.breached)return error("A noncompliance penalty requires a recorded missed court deadline.");
+      const order={kind,issued:date(s.day),paid:null,reason,record:c.record};
+      c.finances.push(order);
+      event("COURT_FINANCIAL_ORDER",who,FINANCES[kind]+" Not proof of handover. "+reason,["C3","C4"],order);
+    }else if(kind==="paid"){
+      const pending=c.finances.filter(o=>!o.paid);if(!pending.length)return error("There are no unpaid financial orders to verify.");
+      for(const o of pending)o.paid=date(s.day);
+      event("PAYMENT_VERIFIED",who,"Simulated disbursement receipts verified. Payment does not prove housing handover. "+reason,["C4"],{orders:pending.map(o=>o.kind)});
+    }else if(kind==="complete"){
+      if(!c.handover||c.finances.some(o=>!o.paid))return error("Closing requires verified handover and settlement of any ordered financial obligations.");
+      s.phase="housing-fulfilled";
+      event("ENFORCEMENT_COMPLETED",who,"Verified a usable home and parcel were provided and any financial orders settled. "+reason,["C4"],{handover:c.handover});
+    }else return error("Choose a court response.");
   }
   return {state:s,error:null};
 }
@@ -149,7 +243,7 @@ const LEGAL=Object.freeze({
  "H2":["Proposal rule H2: no application required; a missed delivery must be reviewable","foundational-housing.html#accountability"]
 });
 const by=id=>document.getElementById(id);
-const titles={"not-filed":"Ready to file","first-review":"First review open","awaiting-evidence":"Waiting for evidence","answered":"First answer recorded","appeal-review":"Appeal review open","resolved":"Appeal answered"};
+const titles={"not-filed":"Ready to file","first-review":"First review open","awaiting-evidence":"Waiting for evidence","answered":"First answer recorded","appeal-review":"Appeal review open","resolved":"Appeal answered","enforcement":"Successful appeal · court enforcement open","housing-fulfilled":"Enforcement complete · housing verified"};
 let current=initial();
 for(const [id,text] of Object.entries(RULES)){const dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent=id;dd.textContent=text;by("rules").append(dt,dd);}
 function sourceLinks(ids){
@@ -162,13 +256,19 @@ function render(){
   const d=deadline(current), overdue=d&&current.day>d.due;
   by("stage").textContent=titles[current.phase]+" · simulated date "+date(current.day);
   by("receipt").textContent=current.receipt?"Receipt "+current.caseId+" · filed "+current.receipt.filed:"No challenge filed yet.";
-  by("deadline").textContent=d?d.desk+" owes an answer by "+date(d.due)+(overdue?" · OVERDUE; the case is still open.":"."):"";
+  by("deadline").textContent=d?d.desk+(d.key==="court"?" must provide housing by ":" owes an answer by ")+date(d.due)+(overdue?" · OVERDUE; the case is still open.":"."):"";
   by("current-evidence").textContent=current.evidence?EVIDENCE[current.evidence]:"";
-  by("file").disabled=current.phase!=="not-filed";by("advance").disabled=["not-filed","resolved"].includes(current.phase);by("download").disabled=!current.receipt;
+  by("file").disabled=current.phase!=="not-filed";by("advance").disabled=["not-filed","resolved","housing-fulfilled"].includes(current.phase);by("download").disabled=!current.receipt;
   const first=["first-review","awaiting-evidence"].includes(current.phase), appeal=current.phase==="appeal-review";
   by("evidence-form").hidden=!(first||appeal);by("review-form").hidden=!first;by("request").disabled=current.phase!=="first-review";
   by("appeal-form").hidden=!(current.phase==="answered"||(first&&overdue));by("disposition-form").hidden=!appeal;
   by("affirm-option").disabled=current.appeal?.ground!=="answer";if(by("affirm-option").disabled)by("disposition-kind").value="return";
+  const c=current.court, active=current.phase==="enforcement";
+  by("uphold-option").disabled=current.evidence!=="blocked";
+  by("court-panel").hidden=!c;by("court-order").hidden=!active||!!c?.order;
+  by("court-report").hidden=!active||!c?.order||!!c.handover;
+  by("court-remedy").hidden=!active||!c?.order;
+  by("court-status").textContent=!c?"":!c.order?"The court can now issue a dated order.":current.phase==="housing-fulfilled"?"Housing handover verified. Any financial orders are settled.":(c.handover?"Verified handover recorded.":c.record?RECORDS[c.record]:"No construction or handover evidence filed.")+" "+c.finances.filter(o=>!o.paid).length+" unpaid financial order(s).";
   by("events").replaceChildren(...current.log.map(ev=>{
     const li=document.createElement("li"),label=document.createElement("strong"),desc=document.createElement("p"),ids=document.createElement("small");
     label.textContent=ev.date+" · "+ev.role+" · "+ev.type.replaceAll("_"," ").toLowerCase();desc.textContent=ev.detail;ids.textContent=ev.rules.length?"Demo rules: "+ev.rules.join(", "):"";
@@ -177,6 +277,7 @@ function render(){
 }
 function dispatch(cmd){
   const out=transition(current,cmd);by("message").textContent=out.error||out.notice||"";
+  if(["order","report","enforce"].includes(cmd.type)){by("court-feedback").textContent=out.error||"";by("message").textContent="";}
   if(out.error)return false;current=out.state;render();return true;
 }
 function reference(){const b=new Uint8Array(4);crypto.getRandomValues(b);return "FLP-"+Array.from(b,x=>x.toString(16).padStart(2,"0")).join("").toUpperCase();}
@@ -187,6 +288,9 @@ submit("evidence-form",()=>dispatch({type:"evidence",actor:"Citizen",kind:by("ev
 submit("review-form",e=>{if(dispatch({type:e.submitter?.value==="request"?"request":"answer",actor:"Review Desk A",kind:by("review-kind").value,reason:by("review-reason").value}))by("review-reason").value="";});
 submit("appeal-form",()=>{if(dispatch({type:"appeal",actor:"Citizen",reason:by("appeal-reason").value}))by("appeal-reason").value="";});
 submit("disposition-form",()=>{if(dispatch({type:"dispose",actor:"Appeal Desk B",kind:by("disposition-kind").value,reason:by("disposition-reason").value}))by("disposition-reason").value="";});
+submit("court-order",()=>dispatch({type:"order",actor:"Court",reason:by("court-reason").value}));
+submit("court-report",()=>dispatch({type:"report",actor:"Housing Office",kind:by("court-record").value}));
+submit("court-remedy",()=>{if(dispatch({type:"enforce",actor:"Court",kind:by("court-action").value,reason:by("remedy-reason").value}))by("remedy-reason").value="";});
 by("download").addEventListener("click",()=>{
   if(!current.receipt)return;
   const u=URL.createObjectURL(new Blob([JSON.stringify({...current,demoRules:RULES,proposalSources:LEGAL},null,2)+"\n"],{type:"application/json"}));
