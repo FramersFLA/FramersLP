@@ -14,7 +14,7 @@ Verified in GitHub Settings → Pages on September 30, 2026: publishing source i
 
 - `site/template.html`: shared document shell.
 - `site/partials/`: one shared header/navigation and footer source.
-- `site/content/`: Home, About, FAQ, Contact, Protocol, and legacy email-help content.
+- `site/content/`: Home, About, FAQ, Contact, Protocol, Try FLP, AI Security, and legacy email-help content.
 - `docs/`: committed publishing output, stylesheet, script, and PDF.
 - `scripts/build_site.py`: standard-library-only generator.
 - `scripts/check_site.py`: validates case-sensitive local links, fragments, shared navigation, entry point, and PDF signature.
