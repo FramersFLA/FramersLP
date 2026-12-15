@@ -4,7 +4,7 @@ from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / 'docs'
-EXPECTED = {'index.html','about.html','faq.html','contact.html','protocol.html'}
+EXPECTED = {'index.html','about.html','faq.html','contact.html','protocol.html','tests.html'}
 class Page(HTMLParser):
     def __init__(self):
         super().__init__();self.links=[];self.ids=set();self.nav=[];self.in_nav=False;self.current=[];self.h1=0

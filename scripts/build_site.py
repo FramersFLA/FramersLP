@@ -8,6 +8,7 @@ PAGES = {
     "faq": ("FAQ", "Questions and answers about FLP, participation, AI, and the proposed FRA token."),
     "contact": ("Contact", "Send questions and feedback to Framers Linguistic Protocol using your email app."),
     "protocol": ("Protocol", "Explore the proposed FLP framework and download the draft overview."),
+    "tests": ("Try FLP", "Run two FLP prototype tests and post public suggestions."),
     "thanks": ("Email help", "Help with preparing and sending an email to FLP."),
 }
 def build():
