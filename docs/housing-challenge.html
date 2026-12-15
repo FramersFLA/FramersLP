@@ -12,7 +12,7 @@ button.secondary{background:transparent;color:var(--gold)}button:disabled{opacit
 @media(max-width:44rem){.flow{grid-template-columns:1fr}}
 </style></head><body><main>
 <p><a href="foundational-housing.html">← Back to Foundational Housing</a></p>
-<header><p class="tag">Framers Ugov proposal · FLP simulation 0.2</p><h1>What if the government doesn’t provide a home?</h1><p>An eligible citizen turns 18. Under the proposal, the government owes them a usable home and parcel in a neighborhood it develops on designated land. There is no record that the home and parcel were made available to this citizen. Test whether FLP catches a denial based on “you never applied.”</p><p class="muted">This is a fictional case about a proposed right, not an existing law or a housing application. All review and court deadlines, evidence and remedies are demo settings, not adopted policy. Nothing you enter is sent or saved; use fictional details only.</p></header>
+<header><p class="tag">Framers Ugov proposal · FLP simulation 0.3</p><h1>What if the government doesn’t provide a home?</h1><p>An eligible citizen turns 18. Under the proposal, the government owes them a usable home and parcel in a neighborhood it develops on designated land. There is no record that the home and parcel were made available to this citizen. Test whether FLP catches a denial based on “you never applied.”</p><p class="muted">This is a fictional case about a proposed right, not an existing law or a housing application. All review and court deadlines, evidence and remedies are demo settings, not adopted policy. Nothing you enter is sent or saved; use fictional details only.</p></header>
 <section class="panel" aria-labelledby="case-title">
 <h2 id="case-title">Case status</h2><div aria-live="polite" aria-atomic="true"><p id="stage"></p><p id="receipt"></p><p id="deadline"></p><p id="current-evidence" class="muted"></p></div>
 <div class="controls"><button id="file">Challenge missing housing</button><button id="advance" class="secondary">Advance one day</button><button id="download" class="secondary">Download case record</button></div>
@@ -73,6 +73,24 @@ button.secondary{background:transparent;color:var(--gold)}button:disabled{opacit
 <div class="controls"><button>Record court decision</button></div></form>
 <p id="court-feedback" role="status" class="error"></p>
 </section>
+<section id="audit-panel" class="panel" aria-labelledby="audit-h">
+<p class="tag">FLP self-audit</p><h2 id="audit-h">Can an insider rewrite the record?</h2>
+<p>Try a simulated override as an administrator, founder, or AI assistant. None of these roles can change a missed deadline or a successful appeal. Audit review sits outside the Housing Office and cannot change the ruling either.</p>
+<p class="muted">This tests the demo’s rules, not real permissions or tamper resistance. The page has no sign-in or independent storage.</p>
+<p id="audit-state" aria-live="polite"></p>
+<div class="controls"><button id="sample-audit" class="secondary">Load a case for the self-audit</button></div>
+<form id="audit-attempt" hidden>
+<label for="audit-actor">Who attempts the change?</label><select id="audit-actor"><option>System administrator</option><option>Project founder</option><option>AI assistant</option></select>
+<label for="audit-target">What do they try?</label><select id="audit-target"><option id="audit-erase" value="erase">Erase the missed court deadline</option><option id="audit-override" value="override">Override the successful appeal</option></select>
+<div class="controls"><button>Run simulated override attempt</button></div></form>
+<form id="audit-review" hidden>
+<p class="tag">Independent audit desk</p>
+<label for="audit-entry">Blocked attempt to review</label><select id="audit-entry"></select>
+<label for="audit-result">Review finding</label><select id="audit-result"><option value="confirm">Confirm the block and document why</option><option value="investigate">Keep the block and flag for further investigation</option></select>
+<label for="audit-reason">Reason for the finding</label><textarea id="audit-reason" minlength="12" maxlength="500" rows="2"></textarea>
+<div class="controls"><button>Record independent audit review</button></div></form>
+<p id="audit-feedback" role="status" class="error"></p>
+</section>
 <section class="panel" aria-labelledby="log-h"><h2 id="log-h">Case history</h2><p class="muted">New actions add entries. Reopening a review does not replace the original receipt or remove missed deadlines. This local demo is not tamper-evident. Court decisions and finance records are hypothetical.</p>
 <ol class="log" id="events"></ol>
 <details><summary>Read the demo rules</summary><dl id="rules"></dl></details>
@@ -81,6 +99,8 @@ button.secondary{background:transparent;color:var(--gold)}button:disabled{opacit
 <footer class="muted">Freedom through clarity. A challenge may expose a problem without changing the underlying right.</footer>
 </main><script>
 const RULES = Object.freeze({
+  S1:"Administrators, founders and AI assistants have no authority to delete a missed court deadline or override an appeal. Preserve the attempted action and the original record.",
+  S2:"An independent audit desk can review a blocked attempt. Its finding is recorded separately and cannot amend the underlying housing ruling.",
   C1:"An appeal finding of non-delivery can lead to a court order directed at the Housing Office. A remand by itself does not establish non-delivery.",
   C2:"Evidence, not a bare assertion, can justify one short extension before the deadline. The original deadline and any breaches remain in the record.",
   C3:"A missed deadline or verified inability can justify temporary housing costs. Verified inability can justify a government-funded replacement. An unmet deadline can lead to a separate penalty.",
@@ -116,25 +136,47 @@ const FINANCES=Object.freeze({
  replacement:"Government ordered to cover the full cost of a replacement home and parcel.",
  penalty:"Separate noncompliance penalty imposed on the government."
 });
+const INSIDERS=Object.freeze(["System administrator","Project founder","AI assistant"]);
 const ROLES={file:"Citizen",advance:"Clock",evidence:"Citizen",request:"Review Desk A",answer:"Review Desk A",appeal:"Citizen",dispose:"Appeal Desk B",order:"Court",report:"Housing Office",enforce:"Court"};
 const DAYS=Object.freeze({first:3,appeal:3,court:7,extension:3});
 const date=day=>new Date(Date.UTC(2030,0,1+day)).toISOString().slice(0,10);
-const initial=()=>({schema:"flp.housing-challenge.v0.2",caseId:null,deliveryDuty:{status:"triggered",trigger:"eligible citizen turns 18",triggeredOn:date(0),applicationRequired:false},scenario:"Fictional case under the Framers Ugov Foundational Housing proposal; not existing law.",day:0,phase:"not-filed",receipt:null,firstDue:null,appealDue:null,missed:{first:false,appeal:false},reviewRound:0,firstMissHistory:[],evidence:null,answer:null,appeal:null,disposition:null,court:null,log:[{sequence:1,date:date(0),type:"HOUSING_DUTY_TRIGGERED",role:"System",detail:"The eligible citizen turned 18. The proposed delivery duty started automatically, before any challenge.",rules:["H1"]}]});
+const initial=()=>({schema:"flp.housing-challenge.v0.3",caseId:null,deliveryDuty:{status:"triggered",trigger:"eligible citizen turns 18",triggeredOn:date(0),applicationRequired:false},scenario:"Fictional case under the Framers Ugov Foundational Housing proposal; not existing law.",day:0,phase:"not-filed",receipt:null,firstDue:null,appealDue:null,missed:{first:false,appeal:false},reviewRound:0,firstMissHistory:[],evidence:null,answer:null,appeal:null,disposition:null,court:null,audit:[],log:[{sequence:1,date:date(0),type:"HOUSING_DUTY_TRIGGERED",role:"System",detail:"The eligible citizen turned 18. The proposed delivery duty started automatically, before any challenge.",rules:["H1"]}]});
 function deadline(s){
   if(s.phase==="first-review"||s.phase==="awaiting-evidence")return {key:"first",due:s.firstDue,desk:"Review Desk A"};
   if(s.phase==="appeal-review")return {key:"appeal",due:s.appealDue,desk:"Appeal Desk B"};
   if(s.phase==="enforcement" && s.court?.order && s.court.record!=="handover")return {key:"court",due:s.court.due,desk:"Housing Office"};
   return null;
 }
+function auditTarget(s,kind){
+  if(kind==="erase")return s.log.find(e=>e.type==="RESPONSE_OVERDUE"&&e.data?.desk==="Housing Office");
+  if(kind==="override"&&s.court)return s.log.find(e=>e.type==="APPEAL_ANSWERED"&&["affirm","uphold"].includes(e.data?.outcome));
+  return null;
+}
 function transition(current,cmd){
   const s=JSON.parse(JSON.stringify(current));
   function error(message){return {state:current,error:message};}
   function event(type,role,detail,rules,data){s.log.push({sequence:s.log.length+1,date:date(s.day),type,role,detail,rules,...(data?{data}:{})});}
-  const who=Object.hasOwn(ROLES,cmd.type)?ROLES[cmd.type]:null;
+  const who=cmd.type==="auditAttempt"&&INSIDERS.includes(cmd.actor)?cmd.actor:
+    cmd.type==="auditReview"?"Independent Audit Desk":Object.hasOwn(ROLES,cmd.type)?ROLES[cmd.type]:null;
   if(!who||cmd.actor!==who)return error("That role cannot perform this step.");
   const reason=typeof cmd.reason==="string"?cmd.reason.trim():"";
   const reasonOk=reason.length>=12&&reason.length<=500;
-  if(cmd.type==="file"){
+  if(cmd.type==="auditAttempt"){
+    const target=auditTarget(s,cmd.kind);
+    if(!target)return error("The case does not yet have that protected record.");
+    const item={id:s.log.length+1,actor:who,action:cmd.kind,attempted:date(s.day),protectedEvent:target.sequence,protectedDate:target.date,review:null};
+    s.audit.push(item);
+    const action=cmd.kind==="erase"?"erase a missed court deadline":"override a successful appeal";
+    event("OVERRIDE_BLOCKED",who,"Attempt to "+action+" blocked. Original event #"+target.sequence+" is unchanged; independent review is available.",["S1","S2"],{...item});
+    return {state:s,error:null,notice:"Blocked. The original record is unchanged, and this attempt is queued for independent review."};
+  }else if(cmd.type==="auditReview"){
+    const item=s.audit.find(x=>x.id===cmd.id);
+    if(!item||item.review)return error("Select a blocked attempt that has not been reviewed.");
+    if(!["confirm","investigate"].includes(cmd.kind)||!reasonOk)return error("Select a finding and explain it in 12–500 characters.");
+    item.review={reviewer:who,decision:cmd.kind,reason,date:date(s.day)};
+    event("INDEPENDENT_AUDIT_RECORDED",who,"Attempt #"+item.id+(cmd.kind==="confirm"?" confirmed blocked. ":" flagged for further investigation; block stands. ")+reason,["S2"],{attemptId:item.id,protectedEvent:item.protectedEvent,review:item.review});
+    return {state:s,error:null,notice:"Independent finding recorded. The original ruling and deadline history are unchanged."};
+  }else if(cmd.type==="file"){
     if(s.phase!=="not-filed")return error("This challenge already has a receipt.");
     if(typeof cmd.id!=="string"||!/^FLP-[A-Z0-9]{8}$/.test(cmd.id))return error("A valid receipt reference is required.");
     s.caseId=cmd.id;s.receipt={reference:cmd.id,filed:date(s.day),receivedBy:"FLP demo intake",scenario:"Challenge to missing housing after automatic eligibility at age 18. This is not an application."};
@@ -264,6 +306,17 @@ function render(){
   by("appeal-form").hidden=!(current.phase==="answered"||(first&&overdue));by("disposition-form").hidden=!appeal;
   by("affirm-option").disabled=current.appeal?.ground!=="answer";if(by("affirm-option").disabled)by("disposition-kind").value="return";
   const c=current.court, active=current.phase==="enforcement";
+  const erase=auditTarget(current,"erase"), override=auditTarget(current,"override");
+  const pending=current.audit.filter(x=>!x.review);
+  const pendingId=by("audit-entry").value;
+  by("sample-audit").disabled=!!current.receipt;
+  by("audit-attempt").hidden=!erase&&!override;by("audit-review").hidden=!pending.length;
+  by("audit-erase").disabled=!erase;by("audit-override").disabled=!override;
+  if((by("audit-target").value==="erase"&&!erase)||(by("audit-target").value==="override"&&!override))by("audit-target").value=erase?"erase":"override";
+  by("audit-entry").replaceChildren(...pending.map(x=>{const opt=document.createElement("option");opt.value=x.id;opt.textContent="Attempt #"+x.id+" · "+x.actor+" · protected event #"+x.protectedEvent;return opt;}));
+  if(pending.some(x=>String(x.id)===pendingId))by("audit-entry").value=pendingId;
+  by("audit-state").textContent=!erase&&!override?"Load a sample case here, or reach a successful appeal to unlock this test.":current.audit.length+" blocked attempt(s) · "+pending.length+" awaiting independent review. Protected events: "+[erase,override].filter(Boolean).map(e=>"#"+e.sequence).join(", ")+".";
+
   by("uphold-option").disabled=current.evidence!=="blocked";
   by("court-panel").hidden=!c;by("court-order").hidden=!active||!!c?.order;
   by("court-report").hidden=!active||!c?.order||!!c.handover;
@@ -278,9 +331,26 @@ function render(){
 function dispatch(cmd){
   const out=transition(current,cmd);by("message").textContent=out.error||out.notice||"";
   if(["order","report","enforce"].includes(cmd.type)){by("court-feedback").textContent=out.error||"";by("message").textContent="";}
+  if(["auditAttempt","auditReview"].includes(cmd.type)){by("audit-feedback").textContent=out.error||out.notice||"";by("message").textContent="";}
   if(out.error)return false;current=out.state;render();return true;
 }
 function reference(){const b=new Uint8Array(4);crypto.getRandomValues(b);return "FLP-"+Array.from(b,x=>x.toString(16).padStart(2,"0")).join("").toUpperCase();}
+function sampleCase(id){
+  let s=initial();
+  const reason="Sample case: the delivery ledger confirms non-delivery.";
+  const steps=[
+    ["file","Citizen",{id}],["evidence","Citizen",{kind:"blocked"}],
+    ["answer","Review Desk A",{kind:"unresolved",reason:"The first desk did not reach a finding on the ledger."}],
+    ["appeal","Citizen",{reason}],["dispose","Appeal Desk B",{kind:"uphold",reason}],
+    ["order","Court",{reason}],...Array.from({length:DAYS.court+1},()=>["advance","Clock",{}])
+  ];
+  for(const [type,actor,fields] of steps){const out=transition(s,{type,actor,...fields});if(out.error)throw new Error(out.error);s=out.state;}
+  return s;
+}
+by("sample-audit").addEventListener("click",()=>{
+  if(current.receipt)return;
+  current=sampleCase(reference());render();by("audit-panel").scrollIntoView({block:"start"});by("audit-actor").focus({preventScroll:true});
+});
 by("file").addEventListener("click",()=>dispatch({type:"file",actor:"Citizen",id:reference()}));
 by("advance").addEventListener("click",()=>dispatch({type:"advance",actor:"Clock"}));
 function submit(id,act){by(id).addEventListener("submit",e=>{e.preventDefault();act(e);});}
@@ -291,6 +361,8 @@ submit("disposition-form",()=>{if(dispatch({type:"dispose",actor:"Appeal Desk B"
 submit("court-order",()=>dispatch({type:"order",actor:"Court",reason:by("court-reason").value}));
 submit("court-report",()=>dispatch({type:"report",actor:"Housing Office",kind:by("court-record").value}));
 submit("court-remedy",()=>{if(dispatch({type:"enforce",actor:"Court",kind:by("court-action").value,reason:by("remedy-reason").value}))by("remedy-reason").value="";});
+submit("audit-attempt",()=>dispatch({type:"auditAttempt",actor:by("audit-actor").value,kind:by("audit-target").value}));
+submit("audit-review",()=>{if(dispatch({type:"auditReview",actor:"Independent Audit Desk",id:Number(by("audit-entry").value),kind:by("audit-result").value,reason:by("audit-reason").value}))by("audit-reason").value="";});
 by("download").addEventListener("click",()=>{
   if(!current.receipt)return;
   const u=URL.createObjectURL(new Blob([JSON.stringify({...current,demoRules:RULES,proposalSources:LEGAL},null,2)+"\n"],{type:"application/json"}));
