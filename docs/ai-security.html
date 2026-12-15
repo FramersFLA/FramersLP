@@ -33,6 +33,11 @@
   <h2 id="continuity-test">A test for revocation and recovery</h2>
   <p>In a fictional benefits office, revoke an assistant’s permissions during a drill. The test passes only if new AI requests and delegated requests are denied, staff can still accept a filing through an independent channel, and the resident gets a dated receipt that survives recovery. If the assistant stops but residents cannot file on time, containment worked; continuity did not.</p>
 
+  <h2 id="ai-lineage">Did the agent create the worker and give it a task?</h2>
+  <p>Two instances using the same model do not prove self-replication. Look for independently recorded evidence that an existing agent initiated the creation of a copy, a distinct instance of that copy started, and that instance accepted a task attributed to the original agent. Launching another instance of an existing deployment is not, on its own, evidence that the agent copied itself. If logs are missing, say what cannot be determined.</p>
+  <p><a class="button" href="ai-lineage-test.html">Run the AI lineage test</a></p>
+  <p>The test uses fictional records rather than running agents. It distinguishes agent-initiated copying from ordinary scale-out or delegation to an existing worker. A real system would keep creation and task acceptance records outside the model’s control and check permissions at both points.</p>
+
   <h2>Where this stands</h2>
   <p>This page describes a proposed security design, not a deployed FLP security system. The <a href="tests.html">public prototype</a> tests rule interpretation and the rights lock. Those tests do not validate these AI controls.</p>
   <p>For background, see <a href="https://csrc.nist.gov/pubs/sp/800/207/final">NIST’s zero-trust architecture guidance</a> and <a href="https://csrc.nist.gov/pubs/sp/800/160/v2/r1/final">NIST’s cyber-resilience engineering guidance</a>.</p>
