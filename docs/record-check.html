@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Compare housing records | FLP</title><link rel="stylesheet" href="style.css"><style>:root{--text:#f5f1e9;--bg:#111b25;--panel:#192631;--line:#43505a}body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}a{color:#ebdfc5}label{display:block;margin:.75rem 0;color:var(--text)} input,select{font:inherit;max-width:100%;color:var(--text);background:var(--bg)}.box{padding:1rem 1.25rem;background:var(--panel);border:1px solid var(--line);margin:1.4rem 0}#verdict{white-space:pre-line;overflow-wrap:anywhere}.controls{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0}code{overflow-wrap:anywhere}</style></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header"><div class="nav-wrap">
+<a class="brand" href="index.html" aria-label="FLP home"><span class="brand-mark">FLP</span><span>FRAMERS LINGUISTIC<br>PROTOCOL</span></a>
+<nav aria-label="Main navigation"><ul><li><a href="index.html">Home</a></li><li><a href="about.html">About</a></li><li><a href="faq.html">FAQ</a></li><li><a href="contact.html">Contact</a></li><li><a href="protocol.html">Protocol</a></li><li><a href="tests.html">Try FLP</a></li><li><a href="ai-security.html">AI Security</a></li><li><a href="foundational-housing.html">Foundational Housing</a></li></ul></nav>
+</div></header><main id="main" tabindex="-1"><section class="page-intro"><p class="eyebrow">FLP · INDEPENDENT RECORD CHECK</p><h1>Did the case history change?</h1><p class="lede">Compare a copy you kept outside FLP with a later export of the same fictional case.</p></section><section class="prose"><div class="box"><h2>Try both outcomes</h2><p>One sample adds a new event. The other quietly replaces a missed deadline with a status update.</p><div class="controls"><button id="sample-append" class="button">Try a normal update</button><button id="sample-rewrite" class="button">Try a rewritten deadline</button></div></div>
+<form id="comparison" class="box"><label for="held">Earlier export you kept independently</label><input type="file" id="held" accept=".json,application/json" required><label for="later">Later export of the same case</label><input type="file" id="later" accept=".json,application/json" required><div class="controls"><button class="button">Compare copies</button></div></form>
+<p id="verdict" class="box" role="status" aria-live="polite">Run a sample or select both files.</p>
+<p>In the <a href="housing-challenge.html#audit-panel">housing simulator</a>, tap <strong>Download case record</strong> before and after an action. Keep the first copy somewhere the operator cannot change it. The comparison checks the original receipt and every earlier history entry. Your browser reads the files locally; this page does not upload them.</p>
+<p>A difference is a reason to investigate, not proof of who made it. A match cannot detect events omitted before your first copy, certify dates, or authenticate the source. For independent assurance, use a separately trusted copy of the verifier or inspect both files outside the operator’s site.</p><p><a href="record-check.html" download="FLP-record-check.html">Save the verifier for offline use</a></p></section></main><footer class="site-footer"><div><a class="footer-brand" href="index.html">Framers Linguistic Protocol</a><p>Freedom through clarity.</p></div><div><a href="protocol.html">Explore the protocol</a><a href="https://github.com/FramersFLA/FramersLP">Contribute on GitHub</a><a href="LICENSE">GPL-3.0 license</a></div></footer><script>const cmp=(x,y)=>{
+function valid(v){return v && /^flp\.housing-challenge\.v0\.[1-3]$/.test(v.schema) && typeof v.caseId==="string" && /^FLP-[A-Z0-9]{8}$/.test(v.caseId) && v.receipt?.reference===v.caseId && Array.isArray(v.log) && v.log.length>=2 && v.log.every((e,i)=>e && e.sequence===i+1 && typeof e.type==="string" && typeof e.date==="string" && typeof e.role==="string" && typeof e.detail==="string") && v.log.some(e=>e.type==="CHALLENGE_FILED" && e.data?.receipt?.reference===v.caseId);}
+function canonical(v){if(Array.isArray(v))return "["+v.map(canonical).join(",")+"]";if(v&&typeof v==="object")return "{"+Object.keys(v).sort().map(k=>JSON.stringify(k)+":"+canonical(v[k])).join(",")+"}";return JSON.stringify(v);}
+const diff=(kind,msg)=>({kind,msg});
+if(!valid(x)||!valid(y))return diff("invalid","Cannot compare: choose two supported FLP housing case exports with complete, numbered history from the same case.");
+if(x.caseId!==y.caseId)return diff("different","Not comparable: these exports belong to different cases.");
+if(canonical(x.receipt)!==canonical(y.receipt))return diff("mismatch","Discrepancy: the original receipt changed.");
+for(let i=0;i<x.log.length;i++){
+ if(i>=y.log.length)return diff("mismatch","Discrepancy: the later copy is missing event #"+(i+1)+" and any events after it from the earlier copy.");
+ if(canonical(x.log[i])!==canonical(y.log[i]))return diff("mismatch","Discrepancy at event #"+(i+1)+". The earlier copy shows "+x.log[i].type+"; the later copy shows "+y.log[i].type+". An event may have been changed, removed, or reordered.");
+}
+const added=y.log.length-x.log.length;
+return diff(added?"append":"same",added?"The earlier history is intact. "+added+" event(s) were appended. This does not verify the new entries.":"The recorded histories and receipts match. This does not establish that the records are authentic or complete.");
+};
+function samples(kind){
+const receipt={reference:"FLP-SAMPLE01",filed:"2030-01-01"};
+const ev=(sequence,type,detail,data)=>({sequence,type,date:"2030-01-01",role:"Sample role",detail,...(data?{data}:{})});
+const shared={schema:"flp.housing-challenge.v0.3",caseId:receipt.reference,receipt,log:[ev(1,"HOUSING_DUTY_TRIGGERED","Eligibility recorded"),ev(2,"CHALLENGE_FILED","Receipt issued",{receipt}),ev(3,"RESPONSE_OVERDUE","Housing Office missed its deadline")]};
+const later=JSON.parse(JSON.stringify(shared));later.log.push(ev(4,"OVERRIDE_BLOCKED","Insider's request was blocked"));
+if(kind==="rewrite")later.log[2]=ev(3,"STATUS_UPDATED","No missed deadline appears in this copy.");
+return [shared,later];
+}
+const out=document.getElementById("verdict");
+function show(r){out.textContent=r.msg;}
+document.getElementById("comparison").addEventListener("submit",async e=>{
+ e.preventDefault();const btn=e.currentTarget.querySelector("button");btn.disabled=true;
+ try{const files=["held","later"].map(k=>document.getElementById(k).files[0]);if(files.some(f=>!f||f.size>2000000))throw Error("size");
+ const pair=await Promise.all(files.map(async f=>JSON.parse(await f.text())));show(cmp(...pair));
+ }catch{out.textContent="Choose two valid JSON files under 2 MB each.";}finally{btn.disabled=false;}
+});
+for(const kind of ["append","rewrite"])document.getElementById("sample-"+kind).addEventListener("click",()=>show(cmp(...samples(kind))));</script></body></html>
