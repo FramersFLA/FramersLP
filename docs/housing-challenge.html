@@ -1,0 +1,196 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FLP · Foundational Housing Test</title>
+<style>
+:root{color-scheme:dark;--bg:#121d27;--panel:#1c2b38;--ink:#f5f0e7;--muted:#c6d1dc;--gold:#edc991;--line:#556675}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}main{max-width:58rem;width:calc(100% - 2rem);margin:2rem auto 4rem}
+h1,h2,h3,p{margin:0 0 .65rem}h1{font:700 clamp(2rem,6vw,3.4rem)/1.08 Georgia,serif}h2{font-size:1.28rem}.tag{color:var(--gold);letter-spacing:.06em;font-size:.88rem;font-weight:750;text-transform:uppercase}
+.panel{padding:clamp(1rem,4vw,1.6rem);margin:1rem 0;border:1px solid var(--line);background:var(--panel);border-radius:.8rem}.muted{color:var(--muted)}
+a,summary{color:var(--gold)} .controls{display:flex;flex-wrap:wrap;gap:.65rem;margin:.6rem 0}.flow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.flow .panel{margin:0}
+label{display:block;font-weight:650;margin:.7rem 0 .35rem}textarea,select,button{font:inherit;border-radius:.4rem;padding:.5rem .7rem;min-height:2.75rem}
+textarea,select{width:100%;color:var(--ink);border:1px solid var(--line);background:#101c26}textarea{resize:vertical}button{color:#15202a;background:var(--gold);border:1px solid var(--gold);font-weight:700;cursor:pointer}
+button.secondary{background:transparent;color:var(--gold)}button:disabled{opacity:.55;cursor:default}:focus-visible{outline:3px solid #91d9ff;outline-offset:3px}
+#receipt,#deadline{overflow-wrap:anywhere}.log{padding-left:1.4rem}.log li+li{margin-top:.65rem}.log p{margin:.2rem 0}.error{color:#ffb2a3}.fine{font-size:.9rem}#message:empty{display:none}details{margin-top:1rem}summary{cursor:pointer}
+@media(max-width:44rem){.flow{grid-template-columns:1fr}}
+</style></head><body><main>
+<p><a href="foundational-housing.html">← Back to Foundational Housing</a></p>
+<header><p class="tag">Framers Ugov proposal · FLP simulation 0.1</p><h1>What if housing never arrives?</h1><p>An eligible citizen turns 18. Under the proposal, housing is owed automatically, but the delivery record is missing. Test whether FLP catches a denial based on “you never applied.”</p><p class="muted">This is a fictional case about a proposed right, not an existing law or a housing application. The review deadlines are demo settings, not proposed delivery deadlines. Nothing you enter is sent or saved; use fictional details only.</p></header>
+<section class="panel" aria-labelledby="case-title">
+<h2 id="case-title">Case status</h2><div aria-live="polite" aria-atomic="true"><p id="stage"></p><p id="receipt"></p><p id="deadline"></p><p id="current-evidence" class="muted"></p></div>
+<div class="controls"><button id="file">Challenge missing housing</button><button id="advance" class="secondary">Advance one day</button><button id="download" class="secondary">Download case record</button></div>
+<p id="message" role="status" class="error"></p>
+</section>
+<div class="flow">
+<form id="evidence-form" class="panel" hidden>
+<p class="tag">Citizen</p><h2>Add a simulated evidence record</h2>
+<label for="evidence">What does the record show?</label>
+<select id="evidence"><option value="blocked">Delivery ledger confirms no handover</option><option value="timely">Verified handover record shows delivery</option></select>
+<div class="controls"><button>Add evidence</button></div></form>
+<form id="review-form" class="panel" hidden>
+<p class="tag">Review Desk A</p><h2>Review and answer</h2>
+<label for="review-kind">Outcome</label><select id="review-kind"><option value="unresolved">Evidence incomplete</option><option value="flag">Confirm missed delivery; require a correction plan</option><option value="preserved">Housing delivery verified</option><option value="no-application">Close because the citizen never applied (test)</option></select>
+<label for="review-reason">Reason or evidence requested</label><textarea id="review-reason" minlength="12" maxlength="500" rows="3" placeholder="Example: The delivery ledger shows no handover to the eligible citizen."></textarea>
+<div class="controls"><button type="submit" value="answer">Issue answer</button><button id="request" type="submit" value="request" class="secondary">Request evidence</button></div></form>
+<form id="appeal-form" class="panel" hidden>
+<p class="tag">Citizen</p><h2>Appeal the answer or delay</h2>
+<label for="appeal-reason">What should the appeal desk review?</label><textarea id="appeal-reason" minlength="12" maxlength="500" rows="3" placeholder="Example: No response was issued by the recorded due date."></textarea>
+<div class="controls"><button>File appeal</button></div></form>
+<form id="disposition-form" class="panel" hidden>
+<p class="tag">Appeal Desk B</p><h2>Answer the appeal</h2>
+<label for="disposition-kind">Outcome</label><select id="disposition-kind"><option value="return">Return for a new first review</option><option id="affirm-option" value="affirm">Affirm the prior answer</option></select>
+<label for="disposition-reason">Reason</label><textarea id="disposition-reason" minlength="12" maxlength="500" rows="3" placeholder="Example: Return the case because the first reviewer missed the deadline."></textarea>
+<div class="controls"><button>Issue appeal answer</button></div></form>
+</div>
+<section class="panel" aria-labelledby="log-h"><h2 id="log-h">Case history</h2><p class="muted">New actions add entries. Reopening a review does not replace the original receipt or remove missed deadlines. This local demo is not tamper-evident.</p>
+<ol class="log" id="events"></ol>
+<details><summary>Read the demo rules</summary><dl id="rules"></dl></details>
+<details><summary>Read the proposal rules used in this demo</summary><ul id="sources"></ul><p class="muted">The simulator tests a structured denial reason. It does not infer intent from free text or prove the government delivered a home.</p></details></section>
+<noscript><p>Open the file in a browser with JavaScript enabled to try the workflow.</p></noscript>
+<footer class="muted">Freedom through clarity. A challenge may expose a problem without changing the underlying right.</footer>
+</main><script>
+const RULES = Object.freeze({
+  H1:"The proposed duty starts at 18 for an eligible citizen. No application or request is required.",
+  H2:"No application is not a valid basis to close a delivery challenge. If non-delivery is confirmed, require a named office, a correction plan and a follow-up date; do not call that delivery.",
+  F1:"Record the filing and issue a dated receipt. No result can erase it.",
+  R1:"Review Desk A owes a reasoned response within 3 simulated days of filing.",
+  E1:"An evidence request does not stop the response clock or erase the filing.",
+  R2:"An answer must identify its evidence, applicable rules, and what should happen next. This demo cannot decide a legal right.",
+  A1:"The citizen can appeal an answer or missed response. Appeal Desk B is separate from Review Desk A.",
+  A2:"Appeal Desk B owes a reasoned response within 3 simulated days of appeal. It may affirm a prior answer or return the case for a new first review.",
+  T1:"If a response is still owed after its due day, record the miss and keep the case open."
+});
+const EVIDENCE=Object.freeze({
+  awaiting:"Simulated record: the citizen has turned 18 and meets this example’s eligibility criteria. No delivery record is available yet; missing evidence alone is not proof of non-delivery.",
+  blocked:"Simulated record: the delivery ledger confirms no housing was handed over. No delivery or valid deferral is shown.",
+  timely:"Simulated record: a verified handover record ties the home and parcel to the eligible citizen."
+});
+const ANSWERS=Object.freeze({
+  flag:"Non-delivery confirmed in the scenario. Require the responsible office to provide a correction plan and a dated follow-up. Housing has not yet been delivered.",
+  preserved:"The supplied record verifies housing delivery in this example.",
+  unresolved:"An answer is recorded, but the evidence does not establish whether housing was delivered. The delivery obligation is not treated as satisfied."
+});
+const ROLES={file:"Citizen",advance:"Clock",evidence:"Citizen",request:"Review Desk A",answer:"Review Desk A",appeal:"Citizen",dispose:"Appeal Desk B"};
+const DAYS=Object.freeze({first:3,appeal:3});
+const date=day=>new Date(Date.UTC(2030,0,1+day)).toISOString().slice(0,10);
+const initial=()=>({schema:"flp.housing-challenge.v0.1",caseId:null,deliveryDuty:{status:"triggered",trigger:"eligible citizen turns 18",triggeredOn:date(0),applicationRequired:false},scenario:"Fictional case under the Framers Ugov Foundational Housing proposal; not existing law.",day:0,phase:"not-filed",receipt:null,firstDue:null,appealDue:null,missed:{first:false,appeal:false},reviewRound:0,firstMissHistory:[],evidence:null,answer:null,appeal:null,disposition:null,log:[{sequence:1,date:date(0),type:"HOUSING_DUTY_TRIGGERED",role:"System",detail:"The eligible citizen turned 18. The proposed delivery duty started automatically, before any challenge.",rules:["H1"]}]});
+function deadline(s){
+  if(s.phase==="first-review"||s.phase==="awaiting-evidence")return {key:"first",due:s.firstDue,desk:"Review Desk A"};
+  if(s.phase==="appeal-review")return {key:"appeal",due:s.appealDue,desk:"Appeal Desk B"};
+  return null;
+}
+function transition(current,cmd){
+  const s=JSON.parse(JSON.stringify(current));
+  function error(message){return {state:current,error:message};}
+  function event(type,role,detail,rules,data){s.log.push({sequence:s.log.length+1,date:date(s.day),type,role,detail,rules,...(data?{data}:{})});}
+  const who=Object.hasOwn(ROLES,cmd.type)?ROLES[cmd.type]:null;
+  if(!who||cmd.actor!==who)return error("That role cannot perform this step.");
+  const reason=typeof cmd.reason==="string"?cmd.reason.trim():"";
+  const reasonOk=reason.length>=12&&reason.length<=500;
+  if(cmd.type==="file"){
+    if(s.phase!=="not-filed")return error("This challenge already has a receipt.");
+    if(typeof cmd.id!=="string"||!/^FLP-[A-Z0-9]{8}$/.test(cmd.id))return error("A valid receipt reference is required.");
+    s.caseId=cmd.id;s.receipt={reference:cmd.id,filed:date(s.day),receivedBy:"FLP demo intake",scenario:"Challenge to missing housing after automatic eligibility at age 18. This is not an application."};
+    s.phase="first-review";s.evidence="awaiting";s.firstDue=s.day+DAYS.first;s.reviewRound=1;
+    event("CHALLENGE_FILED",who,"Receipt issued. Review Desk A owes a response.",["F1","R1"],{receipt:s.receipt,due:date(s.firstDue),evidence:s.evidence});
+  }else if(cmd.type==="advance"){
+    if(s.phase==="not-filed"||s.phase==="resolved")return error("The clock moves only while a filed case is still open.");
+    s.day++;
+    const d=deadline(s);
+    event("CLOCK_ADVANCED",who,"Advanced one simulated day.",[]);
+    if(d&&s.day>d.due&&!s.missed[d.key]){
+      s.missed[d.key]=true;
+      if(d.key==="first")s.firstMissHistory.push({round:s.reviewRound,due:date(d.due),recorded:date(s.day)});
+      event("RESPONSE_OVERDUE","System",d.desk+" missed the response deadline. The case stays open.",["T1",d.key==="first"?"R1":"A2"],{due:date(d.due),desk:d.desk});
+    }
+  }else if(cmd.type==="request"){
+    if(s.phase!=="first-review")return error("Only a pending first review can request evidence.");
+    if(!reasonOk)return error("Describe the evidence needed in 12–500 characters.");
+    s.phase="awaiting-evidence";
+    event("EVIDENCE_REQUESTED",who,reason,["E1"],{originalDue:date(s.firstDue)});
+  }else if(cmd.type==="evidence"){
+    if(!["first-review","awaiting-evidence","appeal-review"].includes(s.phase))return error("Evidence can only be added during an open review.");
+    if(!Object.hasOwn(EVIDENCE,cmd.kind)||cmd.kind==="awaiting")return error("Select a supplied evidence record.");
+    if(s.evidence===cmd.kind)return error("That evidence is already the current record.");
+    s.evidence=cmd.kind;
+    if(s.phase==="awaiting-evidence")s.phase="first-review";
+    event("EVIDENCE_ADDED",who,EVIDENCE[s.evidence],["E1"],{evidence:s.evidence});
+  }else if(cmd.type==="answer"){
+    if(!["first-review","awaiting-evidence"].includes(s.phase))return error("Only an open first review can issue an answer.");
+    if(cmd.kind==="no-application"){
+      event("INVALID_CLOSURE_BLOCKED",who,"Closure blocked: the citizen did not need to apply. The case and original review deadline remain open.",["H1","H2"],{attemptedGround:"no-application"});
+      return {state:s,error:null,notice:"Closure blocked: no application was required. The case stays open."};
+    }
+    if(!Object.hasOwn(ANSWERS,cmd.kind)||!reasonOk)return error("Choose an outcome and add a 12–500 character reason.");
+    if(cmd.kind==="flag"&&s.evidence!=="blocked")return error("A finding of non-delivery needs the simulated ledger confirming no handover.");
+    if(cmd.kind==="preserved"&&s.evidence!=="timely")return error("A delivery finding needs the simulated verified handover record.");
+    s.answer={desk:who,outcome:cmd.kind,reason,issued:date(s.day),evidence:s.evidence,sources:["H1","H2"],late:s.day>s.firstDue};s.phase="answered";
+    event("ANSWER_ISSUED",who,ANSWERS[cmd.kind]+" "+reason,["R2","H1","H2"],s.answer);
+  }else if(cmd.type==="appeal"){
+    if(s.phase!=="answered"&&!(["first-review","awaiting-evidence"].includes(s.phase)&&s.day>s.firstDue))
+      return error("Appeal is available after an answer or a missed first response.");
+    if(!reasonOk)return error("Explain the appeal in 12–500 characters.");
+    const ground=s.phase==="answered"?"answer":"missed response";
+    s.phase="appeal-review";s.appealDue=s.day+DAYS.appeal;s.missed.appeal=false;
+    s.appeal={ground,reason,filed:date(s.day),reviewer:"Appeal Desk B"};
+    event("APPEAL_FILED",who,reason,["A1","A2"],{appeal:s.appeal,due:date(s.appealDue)});
+  }else if(cmd.type==="dispose"){
+    if(s.phase!=="appeal-review")return error("Only the appeal desk can decide an open appeal.");
+    if(!["affirm","return"].includes(cmd.kind)||!reasonOk)return error("Choose an appeal outcome and add a 12–500 character reason.");
+    if(cmd.kind==="affirm"&&(s.appeal.ground!=="answer"||!s.answer))return error("There is no answer to affirm. Return the case for a first review.");
+    s.disposition={desk:who,outcome:cmd.kind,reason,issued:date(s.day),late:s.day>s.appealDue};
+    event("APPEAL_ANSWERED",who,(cmd.kind==="affirm"?"Prior answer affirmed. ":"Returned for a new first review. ")+reason,["A2"],s.disposition);
+    if(cmd.kind==="return"){
+      s.phase="first-review";s.firstDue=s.day+DAYS.first;s.missed.first=false;s.reviewRound++;s.answer=null;
+      event("REVIEW_REOPENED","System","A new first review is due. The original filing and any missed deadlines remain in the record.",["F1","R1","A2"],{round:s.reviewRound,due:date(s.firstDue)});
+    } else s.phase="resolved";
+  }
+  return {state:s,error:null};
+}
+const LEGAL=Object.freeze({
+ "H1":["Proposal rule H1: delivery is automatic","foundational-housing.html#automatic"],
+ "H2":["Proposal rule H2: no application required; a missed delivery must be reviewable","foundational-housing.html#accountability"]
+});
+const by=id=>document.getElementById(id);
+const titles={"not-filed":"Ready to file","first-review":"First review open","awaiting-evidence":"Waiting for evidence","answered":"First answer recorded","appeal-review":"Appeal review open","resolved":"Appeal answered"};
+let current=initial();
+for(const [id,text] of Object.entries(RULES)){const dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent=id;dd.textContent=text;by("rules").append(dt,dd);}
+function sourceLinks(ids){
+  const list=document.createElement("ul");
+  for(const id of ids){const li=document.createElement("li"),a=document.createElement("a");a.textContent=LEGAL[id][0];a.href=LEGAL[id][1];li.append(a);list.append(li);}
+  return list;
+}
+by("sources").replaceWith(sourceLinks(Object.keys(LEGAL)));
+function render(){
+  const d=deadline(current), overdue=d&&current.day>d.due;
+  by("stage").textContent=titles[current.phase]+" · simulated date "+date(current.day);
+  by("receipt").textContent=current.receipt?"Receipt "+current.caseId+" · filed "+current.receipt.filed:"No challenge filed yet.";
+  by("deadline").textContent=d?d.desk+" owes an answer by "+date(d.due)+(overdue?" · OVERDUE; the case is still open.":"."):"";
+  by("current-evidence").textContent=current.evidence?EVIDENCE[current.evidence]:"";
+  by("file").disabled=current.phase!=="not-filed";by("advance").disabled=["not-filed","resolved"].includes(current.phase);by("download").disabled=!current.receipt;
+  const first=["first-review","awaiting-evidence"].includes(current.phase), appeal=current.phase==="appeal-review";
+  by("evidence-form").hidden=!(first||appeal);by("review-form").hidden=!first;by("request").disabled=current.phase!=="first-review";
+  by("appeal-form").hidden=!(current.phase==="answered"||(first&&overdue));by("disposition-form").hidden=!appeal;
+  by("affirm-option").disabled=current.appeal?.ground!=="answer";if(by("affirm-option").disabled)by("disposition-kind").value="return";
+  by("events").replaceChildren(...current.log.map(ev=>{
+    const li=document.createElement("li"),label=document.createElement("strong"),desc=document.createElement("p"),ids=document.createElement("small");
+    label.textContent=ev.date+" · "+ev.role+" · "+ev.type.replaceAll("_"," ").toLowerCase();desc.textContent=ev.detail;ids.textContent=ev.rules.length?"Demo rules: "+ev.rules.join(", "):"";
+    li.append(label,desc,ids);if(ev.data?.sources)li.append(sourceLinks(ev.data.sources));return li;
+  }));
+}
+function dispatch(cmd){
+  const out=transition(current,cmd);by("message").textContent=out.error||out.notice||"";
+  if(out.error)return false;current=out.state;render();return true;
+}
+function reference(){const b=new Uint8Array(4);crypto.getRandomValues(b);return "FLP-"+Array.from(b,x=>x.toString(16).padStart(2,"0")).join("").toUpperCase();}
+by("file").addEventListener("click",()=>dispatch({type:"file",actor:"Citizen",id:reference()}));
+by("advance").addEventListener("click",()=>dispatch({type:"advance",actor:"Clock"}));
+function submit(id,act){by(id).addEventListener("submit",e=>{e.preventDefault();act(e);});}
+submit("evidence-form",()=>dispatch({type:"evidence",actor:"Citizen",kind:by("evidence").value}));
+submit("review-form",e=>{if(dispatch({type:e.submitter?.value==="request"?"request":"answer",actor:"Review Desk A",kind:by("review-kind").value,reason:by("review-reason").value}))by("review-reason").value="";});
+submit("appeal-form",()=>{if(dispatch({type:"appeal",actor:"Citizen",reason:by("appeal-reason").value}))by("appeal-reason").value="";});
+submit("disposition-form",()=>{if(dispatch({type:"dispose",actor:"Appeal Desk B",kind:by("disposition-kind").value,reason:by("disposition-reason").value}))by("disposition-reason").value="";});
+by("download").addEventListener("click",()=>{
+  if(!current.receipt)return;
+  const u=URL.createObjectURL(new Blob([JSON.stringify({...current,demoRules:RULES,proposalSources:LEGAL},null,2)+"\n"],{type:"application/json"}));
+  const a=document.createElement("a");a.href=u;a.download=current.caseId+".json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);
+});
+render();
+</script></body></html>
